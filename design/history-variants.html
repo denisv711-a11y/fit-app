@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>История по месяцам — 3 варианта</title>
+<style>
+  :root{--bg:#071216;--card:#0e1f24;--glass:#11262cb8;--glass2:#163038;--line:#ffffff18;--ink:#f2f7f6;--ink2:#98a9a7;--acc:#14B8A6;--ok:#22C55E;--warn:#F59E0B}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#040b0e;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh}
+  .phone{width:100%;max-width:410px;min-height:100vh;background:radial-gradient(120% 50% at 50% 0%,#0f2c33 0%,var(--bg) 55%);padding:14px 14px 48px}
+  .top{position:sticky;top:0;z-index:10;background:#071216e6;backdrop-filter:blur(12px);margin:-14px -14px 12px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+  .top h1{margin:0 0 8px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .top h1 span{font-size:12px;font-weight:500;color:var(--ink2)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0c1b20;padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .tabs button{border:0;background:none;color:var(--ink2);font:600 13px/1.2 inherit;padding:9px 6px;border-radius:9px;cursor:pointer}
+  .tabs button.on{background:var(--acc);color:#041518}
+  .desc{font-size:12.5px;color:var(--ink2);margin:0 2px 10px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lb{font-size:12px;color:var(--ink2);letter-spacing:.3px}
+  .pos{color:var(--ok);font-weight:600}
+  .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#22c55e22;color:var(--ok)}
+  .btn-link{border:0;background:none;color:var(--acc);font:600 13px inherit;cursor:pointer;padding:4px 0}
+  /* Вариант 1 — Календарь */
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .nav b{font-size:17px}
+  .arr{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center}
+  .arr:disabled{opacity:.3;cursor:default}
+  .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .dow{font-size:11.5px;color:var(--ink2);margin-bottom:6px}
+  .day{height:38px;border-radius:10px;border:1px solid transparent;background:none;color:var(--ink2);font:500 13.5px inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+  .day.has{background:#14B8A61f;color:var(--ink);font-weight:600;border-color:#14B8A638;cursor:pointer}
+  .day.has i{width:5px;height:5px;border-radius:50%;background:var(--acc);margin-top:2px}
+  .day.sel{background:var(--acc);color:#041518;border-color:var(--acc)}
+  .day.sel i{background:#041518}
+  .day.tod{border-color:#ffffff55}
+  .day.fut{opacity:.35}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+  .stat3 b{display:block;font-size:18px}
+  .stat3 small{font-size:11.5px;color:var(--ink2)}
+  .grow{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .grow-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;font-size:13.5px;border-top:1px solid #ffffff0c}
+  .grow-r:first-of-type{border-top:0;padding-top:2px}
+  .grow-v{white-space:nowrap;color:var(--ink2);font-size:13px}
+  .grow-v b{color:var(--ink)}
+  /* Вариант 2 — Было -> Стало */
+  .mchips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+  .mchips button{flex:1;min-width:96px;border:1px solid var(--line);background:var(--glass);color:var(--ink2);font:600 13px inherit;padding:9px 10px;border-radius:12px;cursor:pointer}
+  .mchips button.on{background:#14B8A626;border-color:var(--acc);color:var(--ink)}
+  .kpi2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .kpi2>div{background:#0b1a1f;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .kpi2 small{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:2px}
+  .kpi2 b{font-size:16px}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{text-align:left;font-size:11px;font-weight:500;color:var(--ink2);padding:0 0 6px;border-bottom:1px solid var(--line)}
+  .tbl th:last-child,.tbl td:last-child{text-align:right}
+  .tbl td{padding:7px 0;border-bottom:1px solid #ffffff0a}
+  .tbl tr:last-child td{border-bottom:0}
+  /* Вариант 3 — Банковская лента */
+  .acc-h{width:100%;text-align:left;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);cursor:pointer;margin-bottom:8px;display:block}
+  .acc-h.open{border-color:#14B8A655}
+  .acc-t{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700}
+  .acc-s{font-size:12.5px;color:var(--ink2);margin-top:4px}
+  .acc-s b{color:var(--ok);font-weight:600}
+  .acc-b{padding-left:6px;margin-bottom:12px;border-left:2px solid #14B8A633;margin-left:8px}
+  /* Карточка тренировки */
+  .wcard{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+  .wcard .ex{font-size:12.5px;color:var(--ink2);margin-top:4px}
+  .wcard .ex b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <h1>История по месяцам <span>выбери 1 / 2 / 3</span></h1>
+    <div class="tabs">
+      <button data-v="1" class="on">1 · Календарь</button>
+      <button data-v="2">2 · Было→Стало</button>
+      <button data-v="3">3 · Лента</button>
+    </div>
+  </div>
+  <div id="root"></div>
+</div>
+<script>
+const MONTHS = [
+  {
+    ym: '2026-12', year: 2026, month: 11, name: 'Декабрь 2026', short: 'Декабрь',
+    bwFrom: 82.4, bwTo: 82.6, goalN: 12, tons: 11.4, records: 2,
+    summaryLine: '1 трен · Жим +2,5 кг · идёт месяц',
+    grew: [
+      { n: 'Жим в тренажёре от груди', from: 60, to: 62.5 },
+      { n: 'Сгибания на бицепс на блоке', from: 35, to: 37.5 },
+    ],
+    sessions: [
+      { day: '2026-12-01', d: 1, tag: 'S1 · Грудь + Спина + Руки', dur: 62, sets: 28, kg: 11400, pr: ['Жим 62,5 кг', 'Бицепс 37,5 кг'],
+        exs: [['Жим в тренажёре от груди', '62,5×10,10,9,8'], ['Тяга верхнего блока', '55×10,10,10'], ['Сгибания на бицепс на блоке', '37,5×12,12,11']] }
+    ]
+  },
+  {
+    ym: '2026-11', year: 2026, month: 10, name: 'Ноябрь 2026', short: 'Ноябрь',
+    bwFrom: 81.2, bwTo: 82.4, goalN: 12, tons: 106.2, records: 12,
+    summaryLine: '9 трен · Жим +7,5 кг · Бицепс +5 кг · Ноги +20 кг',
+    grew: [
+      { n: 'Жим ногами', from: 110, to: 130 },
+      { n: 'Жим в тренажёре от груди', from: 52.5, to: 60 },
+      { n: 'Тяга верхнего блока', from: 47.5, to: 55 },
+      { n: 'Сгибания на бицепс на блоке', from: 30, to: 35 },
+      { n: 'Разгибания на блоке (трицепс)', from: 35, to: 40 },
+    ],
+    sessions: [
+      { day: '2026-11-29', d: 29, tag: 'S2 · Ноги + Плечи', dur: 58, sets: 26, kg: 14200, pr: ['Жим ногами 130 кг'],
+        exs: [['Жим ногами', '130×10,10,10,9'], ['Сгибания ног сидя', '35×12,12,12'], ['Махи в стороны', '10×14,14,12']] },
+      { day: '2026-11-26', d: 26, tag: 'S1 · Грудь + Спина + Руки', dur: 64, sets: 30, kg: 12800, pr: ['Жим 60 кг', 'Бицепс 35 кг'],
+        exs: [['Жим в тренажёре от груди', '60×10,10,9,9'], ['Тяга горизонтального блока', '55×10,10,10'], ['Сгибания на бицепс на блоке', '35×12,12,12']] },
+      { day: '2026-11-23', d: 23, tag: 'S3 · Верх + Руки', dur: 55, sets: 25, kg: 11600, pr: ['Трицепс 40 кг'],
+        exs: [['Жим гантелей на наклоне', '22×10,10,9'], ['Разгибания на блоке', '40×14,14,14'], ['Молотки с гантелями', '14×12,12,12']] },
+      { day: '2026-11-19', d: 19, tag: 'S2 · Ноги + Плечи', dur: 60, sets: 27, kg: 13100, pr: ['Жим ногами 125 кг'],
+        exs: [['Жим ногами', '125×10,10,10'], ['Сгибания ног сидя', '30×12,12,12'], ['Икры в тренажёре', '50×20,20']] },
+      { day: '2026-11-15', d: 15, tag: 'S1 · Грудь + Спина + Руки', dur: 61, sets: 28, kg: 11900, pr: ['Тяга блока 55 кг'],
+        exs: [['Жим в тренажёре от груди', '57,5×10,10,9'], ['Тяга верхнего блока', '55×10,10,9'], ['Сгибания на бицепс на блоке', '32,5×12,12,12']] },
+      { day: '2026-11-12', d: 12, tag: 'S3 · Верх + Руки', dur: 54, sets: 24, kg: 10900, pr: [],
+        exs: [['Жим гантелей на наклоне', '20×10,10,10'], ['Разгибания на блоке', '37,5×14,14,12']] },
+      { day: '2026-11-08', d: 8, tag: 'S2 · Ноги + Плечи', dur: 56, sets: 24, kg: 11400, pr: ['Жим ногами 120 кг'],
+        exs: [['Жим ногами', '120×10,10,10'], ['Махи в стороны', '10×12,12,12']] },
+      { day: '2026-11-05', d: 5, tag: 'S1 · Грудь + Спина + Руки', dur: 59, sets: 26, kg: 10500, pr: ['Жим 55 кг'],
+        exs: [['Жим в тренажёре от груди', '55×10,10,10'], ['Тяга верхнего блока', '50×10,10,10']] },
+      { day: '2026-11-02', d: 2, tag: 'S3 · Верх + Руки', dur: 52, sets: 22, kg: 9800, pr: [],
+        exs: [['Жим гантелей на наклоне', '20×9,9,8'], ['Сгибания на бицепс на блоке', '30×12,12,12']] },
+    ]
+  },
+  {
+    ym: '2026-10', year: 2026, month: 9, name: 'Октябрь 2026', short: 'Октябрь',
+    bwFrom: 80.5, bwTo: 81.2, goalN: 12, tons: 68.4, records: 6,
+    summaryLine: '6 трен · Жим +5 кг · Тяга +5 кг',
+    grew: [
+      { n: 'Жим в тренажёре от груди', from: 47.5, to: 52.5 },
+      { n: 'Тяга верхнего блока', from: 42.5, to: 47.5 },
+      { n: 'Жим ногами', from: 100, to: 110 },
+    ],
+    sessions: [
+      { day: '2026-10-28', d: 28, tag: 'S1 · Грудь + Спина + Руки', dur: 57, sets: 24, kg: 11800, pr: ['Жим 52,5 кг'],
+        exs: [['Жим в тренажёре от груди', '52,5×10,10,9'], ['Тяга верхнего блока', '47,5×10,10,10']] },
+      { day: '2026-10-24', d: 24, tag: 'S2 · Ноги + Плечи', dur: 55, sets: 23, kg: 11200, pr: ['Жим ногами 110 кг'],
+        exs: [['Жим ногами', '110×10,10,10'], ['Сгибания ног сидя', '27,5×12,12,12']] },
+    ]
+  }
+];
+
+let variant = 1, mIdx = 1, selDay = null, openSet = new Set(['2026-12', '2026-11']);
+const fmt = (n) => String(n).replace('.', ',');
+
+function wcard(s, showPr) {
+  return `<div class="wcard">
+    <div class="row"><b>${s.tag}</b><span class="lb">${s.d} ${s.day.slice(5,7)==='12'?'дек':s.day.slice(5,7)==='11'?'ноя':'окт'} · ${s.dur} мин</span></div>
+    <div class="lb" style="margin:3px 0 6px">${s.sets} раб. подх. · ${(s.kg/1000).toFixed(1).replace('.',',')} т${showPr && s.pr.length ? ' · ' + s.pr.map((p) => `<span class="pill">PR ${p}</span>`).join(' ') : ''}</div>
+    ${s.exs.map(([n, t]) => `<div class="ex"><b>${n}</b>: ${t}</div>`).join('')}
+  </div>`;
+}
+
+function renderV1() {
+  const m = MONTHS[mIdx];
+  const firstDow = (new Date(m.year, m.month, 1).getDay() + 6) % 7;
+  const daysInMo = new Date(m.year, m.month + 1, 0).getDate();
+  const hasMap = new Set(m.sessions.map((s) => s.day));
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push('<span></span>');
+  for (let d = 1; d <= daysInMo; d++) {
+    const k = `${m.ym}-${String(d).padStart(2,'0')}`, has = hasMap.has(k), tod = k === '2026-12-02', fut = k > '2026-12-02';
+    const cls = ['day', has ? 'has' : '', tod ? 'tod' : '', selDay === k ? 'sel' : '', fut ? 'fut' : ''].filter(Boolean).join(' ');
+    cells.push(has ? `<button class="${cls}" data-day="${k}"><span>${d}</span><i></i></button>` : `<span class="${cls}"><span>${d}</span></span>`);
+  }
+  const list = selDay ? m.sessions.filter((s) => s.day === selDay) : m.sessions;
+  return `<p class="desc"><b>Вариант 1 (Hevy / Apple Fitness):</b> календарь Пн–Вс с точками зала, сводка месяца, «Что выросло» и фильтр по тапу на день.</p>
+  <div class="card">
+    <div class="nav"><button class="arr" data-mv="1" ${mIdx >= MONTHS.length-1 ? 'disabled' : ''}>‹</button><b>${m.name}</b><button class="arr" data-mv="-1" ${mIdx <= 0 ? 'disabled' : ''}>›</button></div>
+    <div class="dow">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((x)=>`<span>${x}</span>`).join('')}</div>
+    <div class="grid">${cells.join('')}</div>
+    <div class="stat3"><div><b>${m.sessions.length}</b><small>тренировок</small></div><div><b>${fmt(m.tons)} т</b><small>тоннаж</small></div><div><b>${m.records}</b><small>рекордов</small></div></div>
+    <div class="grow"><div class="lb" style="margin-bottom:4px">Что выросло за месяц</div>
+      ${m.grew.map((g)=>`<div class="grow-r"><span>${g.n}</span><span class="grow-v">${fmt(g.from)} → <b>${fmt(g.to)} кг</b> <span class="pos">+${fmt(g.to-g.from)}</span></span></div>`).join('')}
+    </div>
+  </div>
+  <div class="row" style="margin:6px 2px 8px"><span class="lb">${selDay ? 'Тренировка за ' + selDay.slice(8) + ' число' : 'Тренировки за ' + m.name.toLowerCase()}</span>${selDay ? '<button class="btn-link" data-day="">Весь месяц</button>' : ''}</div>
+  ${list.map((s) => wcard(s, false)).join('')}`;
+}
+
+function renderV2() {
+  const m = MONTHS[mIdx];
+  const bwDiff = +(m.bwTo - m.bwFrom).toFixed(1);
+  return `<p class="desc"><b>Вариант 2 («Было → Стало»):</b> вкладки месяцев, вес тела и посещаемость, таблица роста рабочих весов и список тренировок.</p>
+  <div class="mchips">${MONTHS.map((x, i) => `<button data-mi="${i}" class="${i === mIdx ? 'on' : ''}">${x.short}</button>`).join('')}</div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><b>${m.name}</b><span class="lb">${fmt(m.tons)} т тоннажа</span></div>
+    <div class="kpi2">
+      <div><small>Вес тела</small><b>${fmt(m.bwFrom)} → ${fmt(m.bwTo)} кг</b> <span class="pos" style="font-size:12px">${bwDiff>=0?'+':''}${fmt(bwDiff)}</span></div>
+      <div><small>Посещаемость</small><b>${m.sessions.length} из ${m.goalN}</b> <span class="lb">${Math.round(m.sessions.length/m.goalN*100)}%</span></div>
+    </div>
+    <table class="tbl"><thead><tr><th>Упражнение</th><th>Было → Стало</th><th>Прирост</th></tr></thead><tbody>
+      ${m.grew.map((g) => `<tr><td>${g.n}</td><td>${fmt(g.from)} → <b>${fmt(g.to)} кг</b></td><td class="pos">+${fmt(g.to - g.from)} кг</td></tr>`).join('')}
+    </tbody></table>
+  </div>
+  <div class="lb" style="margin:6px 2px 8px">Тренировки за ${m.name.toLowerCase()}</div>
+  ${m.sessions.map((s) => wcard(s, false)).join('')}`;
+}
+
+function renderV3() {
+  return `<p class="desc"><b>Вариант 3 (Банковская лента):</b> месяцы сворачиваются тапом, в шапке сразу итог роста, внутри — тренировки с бейджами PR.</p>
+  ${MONTHS.map((m) => {
+    const open = openSet.has(m.ym);
+    return `<button class="acc-h ${open ? 'open' : ''}" data-acc="${m.ym}">
+      <div class="acc-t"><span>${m.name}</span><span class="lb" style="font-size:16px">${open ? '▾' : '▸'}</span></div>
+      <div class="acc-s">${m.summaryLine.replace(/(\+[0-9,]+ кг)/g, '<b>$1</b>')}</div>
+    </button>${open ? `<div class="acc-b">${m.sessions.map((s) => wcard(s, true)).join('')}</div>` : ''}`;
+  }).join('')}`;
+}
+
+function render() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', +b.dataset.v === variant));
+  document.getElementById('root').innerHTML = variant === 1 ? renderV1() : variant === 2 ? renderV2() : renderV3();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) { variant = +b.dataset.v; selDay = null; render(); }
+  else if (b.dataset.mv) { mIdx = Math.max(0, Math.min(MONTHS.length - 1, mIdx + +b.dataset.mv)); selDay = null; render(); }
+  else if ('day' in b.dataset) { selDay = b.dataset.day && selDay !== b.dataset.day ? b.dataset.day : null; render(); }
+  else if ('mi' in b.dataset) { mIdx = +b.dataset.mi; render(); }
+  else if (b.dataset.acc) { const k = b.dataset.acc; openSet.has(k) ? openSet.delete(k) : openSet.add(k); render(); }
+});
+render();
+</script>
+</body>
+</html>
