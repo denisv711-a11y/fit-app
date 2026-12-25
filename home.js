@@ -100,11 +100,11 @@ function todo81(day) {
 }
 function home81(top, day, prog, nsets) {
   const R = recs81(), L = Fit.slLevels(S.sessions, slBw()), date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-  const sp = Fit.isSplit(), kMin = (S.restMode || 'fast') === 'max' ? 2.1 : 1.45;
+  const md = Fit.getMode(), kMin = (S.restMode || 'fast') === 'max' ? 2.1 : 1.45;
   const meta = `${prog.length} ${plural(prog.length, ['упражнение', 'упражнения', 'упражнений'])} · ${nsets} ${plural(nsets, ['подход', 'подхода', 'подходов'])} · около ${Math.max(25, Math.round(nsets * kMin / 5) * 5)} мин`;
   const chips = prog.slice(0, 4).map((e) => `<span>${esc(e.name)}</span>`).join('') + (prog.length > 4 ? `<span>+${prog.length - 4}</span>` : '');
-  const wmode = `<div class="wmode144"><span class="lb">На этой неделе</span><div class="seg"><button data-act="wmode" data-v="full" class="${sp ? '' : 'on'}">Всё тело (A·B·C)</button><button data-act="wmode" data-v="split" class="${sp ? 'on' : ''}">Сплит (S1·S2·S3)</button></div></div>`;
-  const work = `<div class="glass c81">${wmode}<div class="row between" style="align-items:flex-start;min-height:0"><div><b style="font-size:19px">Тренировка ${Fit.tag(day)}${sp && typeof DAY_FOCUS !== 'undefined' && DAY_FOCUS[day] ? ' · ' + DAY_FOCUS[day].toLowerCase() : ''}</b><div class="lb" style="margin-top:3px">${meta}</div></div><button class="link" data-act="pickday">сменить</button></div><div class="chips81">${chips}</div></div>`;
+  const wmode = `<div class="wmode144"><span class="lb">На этой неделе</span><div class="seg"><button data-act="wmode" data-v="full" class="${md === 'full' ? 'on' : ''}">Всё тело</button><button data-act="wmode" data-v="split" class="${md === 'split' ? 'on' : ''}">Сплит</button><button data-act="wmode" data-v="home" class="${md === 'home' ? 'on' : ''}">Дома</button></div></div>`;
+  const work = `<div class="glass c81">${wmode}<div class="row between" style="align-items:flex-start;min-height:0"><div><b style="font-size:19px">Тренировка ${Fit.tag(day)}${md !== 'full' && typeof DAY_FOCUS !== 'undefined' && DAY_FOCUS[day] ? ' · ' + DAY_FOCUS[day].toLowerCase() : ''}</b><div class="lb" style="margin-top:3px">${meta}</div></div><button class="link" data-act="pickday">сменить</button></div><div class="chips81">${chips}</div></div>`;
   return `<div class="lb" style="margin:2px 2px 0">${date[0].toUpperCase() + date.slice(1)}</div>${top}<div class="v9 h81">${me81(L, R)}${work}${body81()}${rec81(R)}${todo81(day)}</div>
     <div class="cta16"><button class="primary" data-act="start">Начать тренировку ${Fit.tag(day)}</button></div>`;
 }

@@ -32,6 +32,7 @@ Fit.setMode(S.mode); // v117: режим программы — всё тело 
 function toLayout() {
   if (!S.program) return false;
   let ch = false;
+  if (!S.active && Fit.HOME.some((d) => !Array.isArray(S.program[d]) || S.program[d].length !== Fit.RAW[d].length)) { S.program = Fit.ensureHome(S.program); ch = true; } // v159: добавить домашние H1-H3 без сброса зальных программ
   if (!Fit.isCurrent(S.program) && !S.active) { S.program = Fit.split(S.program, Fit.intro(S.profile && S.profile.back) ? Fit.INTRO_RIR : undefined); ch = true; } // версия 98: идёт тренировка — перенос после неё, не обнуляем
   // v115 (Денис 24.10 «в C вернуть жим ногами»): один раз снимаем его замену жима ногами на разгибания в дне C; вес жима — из дня A (Fit.migrate)
   if (!S.f115 && !S.active) { const p = (S.program.C || []).some((e) => e.slot === 'legpress' && e.id === 'legext') && Fit.swap(S.program, 'C', 'legext', 'legpress'); if (p) { const l = p.C.find((e) => e.id === 'legpress'), src = (p.A || []).find((e) => e.id === 'legpress'); if (l && src && l.kgs.every((x) => x == null)) l.kgs = l.kgs.map((_, i) => src.kgs[Math.min(i, src.kgs.length - 1)]); S.program = p; } S.f115 = 1; ch = true; }
@@ -681,7 +682,7 @@ function openCheckin() {
 // Лист «какая тренировка»: карточка дня как карточка рутины Hevy (название, упражнения, синяя кнопка — hevyapp.com/features/gym-routines,
 // скрин research/r33-raw/hevy-routines/11.png). У Hevy упражнения в карточке через запятую в одну строку; Денис 13.10: «текст сплошняком,
 // не понимаю, что выбираю» — поэтому столбиком, как на экране самой рутины. Названия дней — акценты программы (r26/r27).
-const DAY_FOCUS = { A: 'Всё тело', B: 'Всё тело', C: 'Всё тело', S1: 'Грудь + бицепс', S2: 'Ноги + плечи', S3: 'Спина + трицепс' }; // версия 57: всё тело 3×
+const DAY_FOCUS = { A: 'Всё тело', B: 'Всё тело', C: 'Всё тело', S1: 'Грудь + бицепс', S2: 'Ноги + плечи', S3: 'Спина + трицепс', H1: 'Грудь + руки (дома)', H2: 'Ноги + плечи (дома)', H3: 'Спина + руки (дома)' }; // версия 57 + v159 дома
 // v86: лист дня из календаря «Вес за месяц» — тренировки этого дня (их может быть несколько: пробы), подходы и удаление (тот же sdel, что в «Истории»)
 // v128 (Денис 11.11: «если бы я нажимал, и там были бы картинки упражнений, и повторы»): лист дня — картинка + «4 подхода по 8 раз · 50 кг», разминка отдельной строкой
 const CAL_ID = { 'Жим Арнольда': 'dbpress' }; // своего рисунка нет — жим гантелей сидя, то же движение без поворота кистей
@@ -705,23 +706,23 @@ function openCalDay(k) {
 }
 function switchMode(to) {
   if (S.active) { toast('Сначала заверши тренировку'); return false; }
-  const next = to === 'split' ? 'split' : 'full';
-  if ((next === 'split') === Fit.isSplit()) return false;
+  const next = to === 'split' ? 'split' : to === 'home' ? 'home' : 'full';
+  if (next === Fit.getMode()) return false;
   const from = Fit.ORDER.slice(); Fit.setMode(next); S.program = Fit.syncMode(S.program, from, Fit.ORDER);
-  if (next === 'split') S.mode = 'split'; else delete S.mode;
+  if (next === 'full') delete S.mode; else S.mode = next;
   delete S.pick; save(); bkSoon(); render(); return true;
 }
 function openPickDay() {
   const w = $('#sheet'), nx = Fit.nextDay(S.sessions), cur = dayNow();
   w.hidden = false;
-  const sp = Fit.isSplit();
+  const md = Fit.getMode();
   w.innerHTML = `<div class="sheet"><div class="sheet-t">Какая тренировка сегодня?</div>
-    <div class="pmode row" style="gap:8px;margin:0 0 10px"><button class="${sp ? '' : 'primary'}" data-mode="full" style="flex:1">Всё тело<br><small>A · B · C</small></button><button class="${sp ? 'primary' : ''}" data-mode="split" style="flex:1">По мышцам<br><small>грудь · ноги · спина</small></button></div>
+    <div class="pmode row" style="gap:6px;margin:0 0 10px"><button class="${md === 'full' ? 'primary' : ''}" data-mode="full" style="flex:1">Всё тело<br><small>A · B · C</small></button><button class="${md === 'split' ? 'primary' : ''}" data-mode="split" style="flex:1">Сплит<br><small>1 · 2 · 3</small></button><button class="${md === 'home' ? 'primary' : ''}" data-mode="home" style="flex:1">Дома<br><small>Д1 · Д2 · Д3</small></button></div>
     ${Fit.ORDER.map((d) => { const pr = Fit.ssApply(Fit.seq(d, S.program[d]).map((e) => ({ ...e })), ssForDay(d)), n = pr.reduce((x, e) => x + e.ranges.length, 0);
     return `<div class="pday${d === cur ? ' on' : ''}"><div class="row between"><div class="pdt"><i>${Fit.tag(d)}</i><div><b>${DAY_FOCUS[d] || 'Тренировка ' + d}</b><small>${pr.length} ${plural(pr.length, ['упражнение', 'упражнения', 'упражнений'])} · ${n} ${plural(n, ['подход', 'подхода', 'подходов'])}</small></div></div>${d === nx ? '<span class="pdn">по плану</span>' : ''}</div>
       <div class="pl">${pr.map((e, i) => `<div><em>${i + 1}</em><p><b>${esc(e.name)}</b>${e.group && e.group.startsWith('ss:') ? ' <span class="muted small">⇅ суперсет</span>' : ''}</p><span>${e.ranges.length} ${plural(e.ranges.length, ['подход', 'подхода', 'подходов'])}</span></div>`).join('')}</div>
       <button class="${d === cur ? '' : 'primary'}" data-day="${d}">${d === cur ? 'Выбрана сейчас' : 'Выбрать ' + Fit.tag(d)}</button></div>`; }).join('')}
-    <p class="muted small" style="margin:0 0 6px;text-align:center">Программа идёт по кругу ${Fit.ORDER.map(Fit.tag).join(' → ')}; после выбранной круг продолжится с неё.${sp ? ' Каждая мышца — свой день, можно ходить 2 дня подряд.' : ''}</p>
+    <p class="muted small" style="margin:0 0 6px;text-align:center">Программа идёт по кругу ${Fit.ORDER.map(Fit.tag).join(' → ')}; после выбранной круг продолжится с неё.${md === 'split' ? ' Каждая мышца — свой день, можно ходить 2 дня подряд.' : md === 'home' ? ' Только гантели до 20 кг, скамья и свой вес.' : ''}</p>
     <button class="link" id="pdx">Отмена</button></div>`;
   w.onclick = (e) => {
     if (e.target === w || e.target.id === 'pdx') return closeSheet();
@@ -901,7 +902,7 @@ function workCard(tv, prog, nsets, kgText) {
   const kind = { 1: 'A', 2: 'B', 3: 'A', 4: 'C', 5: 'A', 6: 'B', 7: 'A', 8: 'D', 9: 'C', 10: 'D' }[tv];
   const meta = `${prog.length} ${plural(prog.length, ['упражнение', 'упражнения', 'упражнений'])} · ${nsets} ${plural(nsets, ['подход', 'подхода', 'подходов'])}`;
   // Денис 20.10 (в зале): «почему нет смены дня?» — вернул ссылку на выбор A/B/C (лист openPickDay); все три дня — всё тело, порядок не важен
-  const btn = `<button class="primary go9" data-act="start">Начать тренировку ${Fit.tag(dayNow())}${Fit.isSplit() ? ' · ' + DAY_FOCUS[dayNow()].toLowerCase() : ''}</button><button class="link" data-act="pickday" style="min-height:44px;width:100%">Сменить день (${Fit.ORDER.map(Fit.tag).join(' · ')}) или программу</button>`;
+  const btn = `<button class="primary go9" data-act="start">Начать тренировку ${Fit.tag(dayNow())}${Fit.getMode() !== 'full' ? ' · ' + DAY_FOCUS[dayNow()].toLowerCase() : ''}</button><button class="link" data-act="pickday" style="min-height:44px;width:100%">Сменить день (${Fit.ORDER.map(Fit.tag).join(' · ')}) или программу</button>`;
   const pod = prog.some((e) => e.kgs.some((k) => k == null)) ? '<div class="lb" style="margin-top:8px">«подбери» — вес найдёшь на первой тренировке, шаги в подсказке над упражнением.</div>' : '';
   if (kind === 'A') return `<div class="glass"><div class="row between"><div class="cap9">ТРЕНИРОВКА</div><span class="lb">${meta}</span></div>
     <div style="margin:8px 0">${prog.map((e, i) => `<div class="rowx"><span style="color:#7C8685;width:16px">${i + 1}</span><span style="min-width:0"><b style="font-weight:600">${esc(e.name)}</b><br><small class="lb">${rangesText(e.ranges)}</small></span><span>${kgText(e)}</span></div>`).join('')}</div>${btn}${pod}</div>`;
@@ -1480,7 +1481,7 @@ function volCard(inGrow) {
     : any ? (ph === 'cut' ? 'Все группы в поддерживающем объёме для сушки.' : 'Все группы в рабочей зоне.') : 'Показан план недели (факт появится после первой тренировки).';
   const adv = Fit.volumeAdvice(S.sessions, S.program, Date.now(), ph, ng), advHtml = adv.map((g) => `<div class="row between vadv"><div class="grow"><b>${g.name}: пора +1 подход</b><div class="muted small">${g.exs.map((e) => esc(e.name)).join(', ')} — два раза подряд все повторы у верха.</div></div><button class="ghost" data-act="volplus" data-ids="${g.exs.map((e) => e.day + ':' + e.i).join(',')}">+1</button></div>`).join('');
   const cls = inGrow ? 'glass c81 vol' : 'card vol';
-  return `<div class="${cls}" style="${inGrow ? 'margin-top:12px;padding:14px' : ''}"><div class="row between"><h3>Подходы за неделю</h3><span class="muted small">${Fit.isSplit() ? 'Сплит' : 'Всё тело'}</span></div>${vrows}${advHtml}<p class="muted small vnote">${vnote} Полоса — ${any ? 'факт с Пн' : 'план'}, засечка — план, зелёная зона — оптимум.</p></div>`;
+  return `<div class="${cls}" style="${inGrow ? 'margin-top:12px;padding:14px' : ''}"><div class="row between"><h3>Подходы за неделю</h3><span class="muted small">${Fit.isSplit() ? 'Сплит' : Fit.isHome() ? 'Дома' : 'Всё тело'}</span></div>${vrows}${advHtml}<p class="muted small vnote">${vnote} Полоса — ${any ? 'факт с Пн' : 'план'}, засечка — план, зелёная зона — оптимум.</p></div>`;
 }
 function screenHistory() {
   // строка упражнения: расчётный 1ПМ (у своего веса — повторы), цель; тап — экран упражнения
@@ -2664,7 +2665,7 @@ document.addEventListener('click', (e) => {
       const ex = S.program[tgt.day][tgt.i];
       S.program[tgt.day][tgt.i] = dir > 0 ? Fit.addSet(ex) : Fit.subSet(ex);
       save(); bkSoon(); render(); toast(`${dir > 0 ? '+1' : '−1'} подход: ${ex.name} (теперь ${S.program[tgt.day][tgt.i].ranges.length})`); break; }
-    case 'wmode': { if (switchMode(d.v)) toast(d.v === 'split' ? 'Неделя: Сплит (1·2·3)' : 'Неделя: Всё тело (A·B·C)'); break; }
+    case 'wmode': { if (switchMode(d.v)) toast(d.v === 'split' ? 'Неделя: Сплит (1·2·3)' : d.v === 'home' ? 'Неделя: Дома (Д1·Д2·Д3)' : 'Неделя: Всё тело (A·B·C)'); break; }
     case 'restmode': { S.restMode = d.v === 'max' ? 'max' : 'fast'; save(); render(); toast(S.restMode === 'max' ? 'Отдых: макс. гипертрофия (90–150 с)' : 'Отдых: быстрый зал (60–90 с)'); break; }
     case 'setphase': { S.phase = d.v === 'cut' || d.v === 'recomp' ? d.v : 'bulk'; save(); render(); toast(`Фаза: ${Fit.PHASES[S.phase]}`); break; }
     case 'setrir': { // v145: опциональный RIR на любом подходе (zero-friction)

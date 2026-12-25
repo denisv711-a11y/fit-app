@@ -1,5 +1,5 @@
 /* cache-first, офлайн. Меняешь файлы — поднимай VERSION. */
-const VERSION = 'fit-v1-158';
+const VERSION = 'fit-v1-159';
 // v152: прекэш только ядра (26 файлов) — 180 фото tech/*.jpg кэшируются лениво при первом открытии, иначе iOS Safari ронял addAll по таймауту и обновление не прилетало
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'program.js', 'technique.js', 'chat.js', 'backup.js', 'body.js', 'ui16.js', 'ui17.js', 'home.js', 'ach.js', 'food12.js', 'theme.js', 'weight9.js', 'coach.js', 'food.js', 'food_ru.json', 'vendor/barcode.js', 'vendor/barlow-condensed-800i.woff2', 'vendor/zxing_reader.wasm', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // v111: addAll с cache:'reload' — только с сервера, мимо HTTP-кэша

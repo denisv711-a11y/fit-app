@@ -13,7 +13,7 @@ const Fit = (() => {
      (один и тот же массив, меняется setMode): круг, «Сегодня», объём недели и замены идут по нему. Таблицы по упражнениям (CAT, MAIN, проверка
      раскладки, перенос весов) — по ALL. */
   const rr = (r) => (!r ? '—' : r[0] === r[1] ? String(r[0]) : r[0] + '–' + r[1]); // v119: «10–10» → «10»
-  const FULL = ['A', 'B', 'C'], SPLIT = ['S1', 'S2', 'S3'], ALL = [...FULL, ...SPLIT];
+  const FULL = ['A', 'B', 'C'], SPLIT = ['S1', 'S2', 'S3'], HOME = ['H1', 'H2', 'H3'], ALL = [...FULL, ...SPLIT, ...HOME];
   const ORDER = FULL.slice(); // версия 57: всё тело 3× (раньше, версия 56, — раздельные дни A грудь+бицепс, B ноги+плечи, C спина+трицепс)
   const LAYOUT = 57; // флаг раскладки в данных (S.lay): телефон с меньшим числом переносится через split
   // диапазоны по подходам: c — базовые, i — изоляция
@@ -110,6 +110,35 @@ const Fit = (() => {
       ['ropeover', 'Разгибания из-за головы на блоке', 'i', 2.5, 90, 0, 3, [12, 12]], // у автора Single Arm Tricep Extension (Cable) 3×12; v130 (Денис 13.11: «тут надо замену») — тот же блок, рука над головой: Maeo 2023 (PMID 35819335) +19,9 % трицепса против +13,9 % у разгибаний вниз
       ['revwrist', 'Разгибания запястий с гантелями сидя', 'w', 1, 90, 0, 4], // v118: предплечья, см. S1
       ['legraise', 'Подъёмы ног в висе', 'w', 0, 90, 1], // v118: пресс, см. S1
+    ],
+    /* v159: домашняя программа 3 дня (гантели до 20 кг + регулируемая скамья + свой вес).
+       Всё тело с акцентами (Д1 грудь+руки, Д2 ноги+плечи, Д3 спина+руки/предплечья), бережёт поясницу и колени, 100% упражнений с цветными фото в app/tech/. */
+    H1: [ // Дома 1: грудь и руки
+      ['incdbbench', 'Жим гантелей на наклонной', 'c', 2.5, 120, 0, 4],
+      ['pushup', 'Отжимания от пола', 'w', 0, 90, 1, 3, [10, 15]],
+      ['dbrow', 'Тяга гантели одной рукой с упором в скамью', 'c', 2.5, 120, 0, 3],
+      ['glutebridge', 'Ягодичный мостик с гантелью', 'i', 2.5, 90, 0, 3, [12, 15]],
+      ['inccurl', 'Сгибания на бицепс на наклонной скамье', 'i', 2.5, 90, 0, 4],
+      ['dbover2', 'Французский жим гантелью двумя руками сидя', 'i', 2.5, 90, 0, 4],
+      ['wcbench', 'Сгибания кистей с гантелями на скамье', 'w', 1, 60, 0, 3],
+    ],
+    H2: [ // Дома 2: ноги и плечи
+      ['splitsq', 'Сплит-присед с гантелями', 'c', 2.5, 120, 0, 3],
+      ['stepup', 'Зашагивания на скамью с гантелями', 'i', 2.5, 90, 0, 3, [10, 12]],
+      ['dbpress', 'Жим гантелей сидя', 'c', 2.5, 120, 0, 4],
+      ['seatlat', 'Махи гантелями в стороны сидя', 'i', 1, 90, 0, 4, [12, 15]],
+      ['reardbsit', 'Разведения на заднюю дельту сидя', 'i', 1, 90, 0, 3, [12, 15]],
+      ['dbcurl', 'Сгибания на бицепс с гантелями', 'i', 2.5, 90, 0, 3],
+      ['floorcrunch', 'Скручивания на полу', 'w', 0, 60, 1, 3],
+    ],
+    H3: [ // Дома 3: спина, руки и предплечья
+      ['csrow', 'Тяга гантелей с упором грудью', 'c', 2.5, 120, 0, 4],
+      ['pullover', 'Пуловер с гантелью лёжа', 'i', 2.5, 90, 0, 3, [10, 15]],
+      ['dbfly', 'Разводка гантелей лёжа', 'i', 2.5, 90, 0, 3, [10, 15]],
+      ['benchdip', 'Обратные отжимания от скамьи', 'w', 0, 90, 1, 3, [10, 15]],
+      ['inchammer', 'Молотки на наклонной скамье', 'i', 2.5, 90, 0, 4],
+      ['dbtri', 'Разгибания на трицепс с гантелью', 'i', 2.5, 90, 0, 3],
+      ['rwbench', 'Разгибания кистей с гантелями на скамье', 'w', 1, 60, 0, 3],
     ],
   };
 
@@ -529,6 +558,9 @@ const Fit = (() => {
     S1: [['decpress', 'cablecurl'], ['pecdeck', 'dbcurl'], ['revcurl', 'floorcrunch']],
     S2: [['legext', 'legcurl'], ['seatcalf', 'cablekick'], ['revfly', 'wristcurl']],
     S3: [['leverrow', 'skull'], ['seatrow', 'pushdown'], ['revwrist', 'legraise']],
+    H1: [['incdbbench', 'dbrow'], ['inccurl', 'dbover2']],
+    H2: [['splitsq', 'dbpress'], ['seatlat', 'reardbsit'], ['dbcurl', 'floorcrunch']],
+    H3: [['csrow', 'dbfly'], ['inchammer', 'benchdip']],
   };
   /* v144: умный отдых — снимаем жёсткий потолок 60 с.
      fast (≤ 50 мин): многосуставные 90 с, изоляция 60 с, после круга суперсета 75 с (база) / 60 с (изоляция).
@@ -642,10 +674,19 @@ const Fit = (() => {
     for (let i = sessions.length - 1; i >= 0; i--) if (sessions[i].p === PID && ORDER.includes(sessions[i].day)) return ORDER[(ORDER.indexOf(sessions[i].day) + 1) % ORDER.length];
     return ORDER[0];
   }
-  // v117: режим 'split' — три дня по мышцам, иначе всё тело; меняет ORDER на месте
+  // v117+v159: режим 'split' — по мышцам, 'home' — дома (гантели+скамья), иначе всё тело; меняет ORDER на месте
   const isSplit = () => ORDER[0] === SPLIT[0];
-  function setMode(mode) { ORDER.splice(0, ORDER.length, ...(mode === 'split' ? SPLIT : FULL)); return ORDER; }
-  const TAG = { S1: '1', S2: '2', S3: '3' }, tag = (d) => TAG[d] || d; // как день подписан на экране
+  const isHome = () => ORDER[0] === HOME[0];
+  const getMode = () => (isSplit() ? 'split' : isHome() ? 'home' : 'full');
+  function setMode(mode) { ORDER.splice(0, ORDER.length, ...(mode === 'split' ? SPLIT : mode === 'home' ? HOME : FULL)); return ORDER; }
+  const TAG = { S1: '1', S2: '2', S3: '3', H1: 'Д1', H2: 'Д2', H3: 'Д3' }, tag = (d) => TAG[d] || d; // как день подписан на экране
+  // v159: дописать домашние дни H1-H3 в сохранённую программу без сброса зальных A-C / S1-S3
+  function ensureHome(prog) {
+    if (!prog || HOME.every((d) => Array.isArray(prog[d]) && prog[d].length === RAW[d].length)) return prog;
+    const p = { ...prog };
+    for (const d of HOME) if (!Array.isArray(p[d]) || p[d].length !== RAW[d].length) p[d] = RAW[d].map((row) => mkEx(d, row));
+    return syncMode(p, [...FULL, ...SPLIT], HOME);
+  }
   // при смене режима веса едут по id из режима, в котором занимался, в новый: пересекающийся диапазон — тот же вес; не трогал — остаётся как было
   function syncMode(prog, from, to) {
     if (!prog) return prog;
@@ -1576,7 +1617,7 @@ const Fit = (() => {
     const freshN = all.filter((o) => now - o.lastT <= FRESH_MS).length;
     return { bw: Math.max(50, Math.min(140, +bw || 80)), ex, muscle, overall: { ...slStep(avg), n: all.length, freshN, baseN: base.length, base: base.length ? slStep(baseAvg) : null } };
   }
-  const api = { FULL, SPLIT, ALL, rr, setMode, isSplit, tag, syncMode, syncTwins, balance144, REST_MODES, restSecFor, MYO_REST, isMyoMini, canMyo, STRETCH_CUE, stretchCue, PHASES, nutritionGuard, sessionRecords, flat, SL, SL_PCT, SL_RU, slRow, slRank, slStep, slLevels, REENTRY_DAYS, reentry, reentryKgs, sessionKgs, rirHint, badSleepStreak, fbAdvice, reactiveDeload, canDeferDeload, LAYOUT, stallTops, deloadSets, deloadEx, STALL_ADD_MAX, weekSetsOf, stallAddOk, SWAP_MAX, swapPlan, swapTo, split, TUE, machines, methods, arms, seq, SEQ, BASE_N, MACH, MACH2, MACH3, MACH4, MACH5, rangesFor, intro, INTRO_DAYS, INTRO_RIR, EFFORT_INTRO, WARM_BY, warmKind, warmFor, startKg, PHOTO_VIEWS, PHOTO_DAYS, photoDue, MEASURES, MEASURE_DAYS, measureVal, measureSet, measureSeries, measureLast, measureCompare, measureDue, MUSCLE, MUSCLE_RU, NAME_ID, muscleSets, muscleWeek, planSets, NORM, normOf, swapTip, kindOf, effort, EFFORT, EFFORT_MAX, EFFORT_HELP, volumeAdvice, readyForSet, addSet, subSet, volumeAdjustTarget, VOL_MAX_SETS, VOL_MIN_SETS, VOL_RANGES, READY_SESSIONS, VOL_LO, VOL_HI, VOL_RU, weekStart, weekStrip, monthStats, blockWeek, WEEK_GOAL, BLOCK_WEEKS, DELOAD_WEEK, PID, ORDER, RAW, buildProgram, isCurrent, migrate, rangeOf, stepDown, progress, targetReps, lastAt, warmHot, e1rm, bestE1, e1Series, epley, TYPES, counted, setsOf, EQ, WARM, PLATES, BARS, warmup, plates, CAT, ALT, alternatives, swap, swapOnce, record, prevIndex, perfEntry, compareSet, volume, sessionVolume, exLog, records, STALL_SESSIONS, RESET_SHARE, FATIGUE_STALLS, RECENT_DAYS, versus, topSet, stalledFor, isStalled, resetKg, CI_HOURS, ciFresh, recovery, dayLast, easeKg, easeKgs, SS, ssKey, ssApply, ssAdd, ssRemove, ssTurn, ssSave, liveRecord, isMain, TEST_DAYS, TEST_MAX, testDue, pickTests, GOAL_WEEKS, GAIN, LEGS, hasGoal, goalDefault, goalState, nextDay, weightStats, targets, PROT_LO, PROT_HI, GAIN_LO, GAIN_HI, gainKg, round25, dstr };
+  const api = { FULL, SPLIT, HOME, ALL, rr, setMode, isSplit, isHome, getMode, ensureHome, tag, syncMode, syncTwins, balance144, REST_MODES, restSecFor, MYO_REST, isMyoMini, canMyo, STRETCH_CUE, stretchCue, PHASES, nutritionGuard, sessionRecords, flat, SL, SL_PCT, SL_RU, slRow, slRank, slStep, slLevels, REENTRY_DAYS, reentry, reentryKgs, sessionKgs, rirHint, badSleepStreak, fbAdvice, reactiveDeload, canDeferDeload, LAYOUT, stallTops, deloadSets, deloadEx, STALL_ADD_MAX, weekSetsOf, stallAddOk, SWAP_MAX, swapPlan, swapTo, split, TUE, machines, methods, arms, seq, SEQ, BASE_N, MACH, MACH2, MACH3, MACH4, MACH5, rangesFor, intro, INTRO_DAYS, INTRO_RIR, EFFORT_INTRO, WARM_BY, warmKind, warmFor, startKg, PHOTO_VIEWS, PHOTO_DAYS, photoDue, MEASURES, MEASURE_DAYS, measureVal, measureSet, measureSeries, measureLast, measureCompare, measureDue, MUSCLE, MUSCLE_RU, NAME_ID, muscleSets, muscleWeek, planSets, NORM, normOf, swapTip, kindOf, effort, EFFORT, EFFORT_MAX, EFFORT_HELP, volumeAdvice, readyForSet, addSet, subSet, volumeAdjustTarget, VOL_MAX_SETS, VOL_MIN_SETS, VOL_RANGES, READY_SESSIONS, VOL_LO, VOL_HI, VOL_RU, weekStart, weekStrip, monthStats, blockWeek, WEEK_GOAL, BLOCK_WEEKS, DELOAD_WEEK, PID, ORDER, RAW, buildProgram, isCurrent, migrate, rangeOf, stepDown, progress, targetReps, lastAt, warmHot, e1rm, bestE1, e1Series, epley, TYPES, counted, setsOf, EQ, WARM, PLATES, BARS, warmup, plates, CAT, ALT, alternatives, swap, swapOnce, record, prevIndex, perfEntry, compareSet, volume, sessionVolume, exLog, records, STALL_SESSIONS, RESET_SHARE, FATIGUE_STALLS, RECENT_DAYS, versus, topSet, stalledFor, isStalled, resetKg, CI_HOURS, ciFresh, recovery, dayLast, easeKg, easeKgs, SS, ssKey, ssApply, ssAdd, ssRemove, ssTurn, ssSave, liveRecord, isMain, TEST_DAYS, TEST_MAX, testDue, pickTests, GOAL_WEEKS, GAIN, LEGS, hasGoal, goalDefault, goalState, nextDay, weightStats, targets, PROT_LO, PROT_HI, GAIN_LO, GAIN_HI, gainKg, round25, dstr };
   return api;
 })();
 if (typeof module !== 'undefined') module.exports = Fit;
